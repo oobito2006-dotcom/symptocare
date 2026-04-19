@@ -91,16 +91,13 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 @app.route("/api/search-medicine", methods=["POST", "OPTIONS"])
 def search_medicine():
-    """
-    Accepts:
-      - form-data: name=<medicine name>
-      - or form-data: image=<file> (medicine strip)
-    """
-    db = SessionLocal()
+    if request.method == "OPTIONS":
+        return "", 200
 
+    db = SessionLocal()
     try:
         name = request.form.get("name", "").strip()
-
+        
         # if no text name, try image-based OCR
         if not name and "image" in request.files:
             extracted = ocr_extract_name(request.files["image"])
@@ -163,15 +160,15 @@ def ocr_extract_name(file_storage) -> str | None:
     except Exception:
         return None
 
-    text = pytesseract.image_to_string(img)
-    cleaned = "".join(ch if ch.isalnum() or ch.isspace() else " " for ch in text)
-    tokens = cleaned.split()
-    return tokens[0] if tokens else None
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8000, debug=True)
-
+    try:
+        text = pytesseract.image_to_string(img)
+        cleaned = "".join(ch if ch.isalnum() or ch.isspace() else " " for ch in text)
+        tokens = cleaned.split()
+        return tokens[0] if tokens else None
+    except Exception as ocr_error:
+        # If tesseract is not installed, return None gracefully
+        print(f"OCR Error: {ocr_error}")
+        return None
 
 #only for test 
 @app.route("/__debug/routes")

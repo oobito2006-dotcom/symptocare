@@ -156,14 +156,11 @@ export function ResultCard({ result }: ResultCardProps) {
                       )}
 
                       {/* Side effects */}
-                      {medicine.sideEffects && (
-                        <div className="flex gap-2 flex-wrap mt-2">
-                          {(Array.isArray(medicine.sideEffects)
-                            ? medicine.sideEffects
-                            : medicine.sideEffects.split(",")
-                          ).map((effect: string, index: number) => (
-                            <Badge key={index} variant="outline">
-                              {effect.trim()}
+                      {Array.isArray(medicine?.sideEffects) && medicine.sideEffects.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {medicine.sideEffects.map((effect: string, index: number) => (
+                            <Badge key={index} variant="secondary">
+                              {effect}
                             </Badge>
                           ))}
                         </div>
